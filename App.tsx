@@ -1,0 +1,72 @@
+import { useKeepAwake } from 'expo-keep-awake';
+import { StatusBar } from 'expo-status-bar';
+import { useCallback, useEffect, useState } from 'react';
+import { Pressable, SafeAreaView, StyleSheet, Text, View } from 'react-native';
+import { useGps } from './src/hooks/useGps';
+import type { CoordFormat } from './src/nav/coords';
+import { BackupScreen } from './src/screens/BackupScreen';
+import { NavigateScreen } from './src/screens/NavigateScreen';
+import { WaypointsScreen } from './src/screens/WaypointsScreen';
+import { loadWaypoints, saveWaypoints } from './src/storage';
+import { colors } from './src/theme';
+import type { Waypoint } from './src/types';
+
+type Tab = 'nav' | 'points' | 'backup';
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'nav', label: 'Naviguer' },
+  { id: 'points', label: 'Points' },
+  { id: 'backup', label: 'Secours' },
+];
+
+export default function App() {
+  useKeepAwake(); // the screen must stay on while navigating
+  const gps = useGps();
+  const [tab, setTab] = useState<Tab>('nav');
+  const [format, setFormat] = useState<CoordFormat>('DDM');
+  const [waypoints, setWaypoints] = useState<Waypoint[]>([]);
+  const [target, setTarget] = useState<Waypoint | null>(null);
+  const [now, setNow] = useState(Date.now());
+  const [lastFix, setLastFix] = useState(gps.fix);
+
+  useEffect(() => { loadWaypoints().then(setWaypoints); }, []);
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
+  useEffect(() => { if (gps.fix) setLastFix(gps.fix); }, [gps.fix]);
+
+  const persist = useCallback((list: Waypoint[]) => { setWaypoints(list); saveWaypoints(list).catch(() => {}); }, []);
+
+  return (
+    <SafeAreaView style={s.root}>
+      <StatusBar style="light" />
+      <View style={s.body}>
+        {tab === 'nav' && <NavigateScreen gps={gps} target={target} format={format} now={now} onStop={() => setTarget(null)} />}
+        {tab === 'points' && (
+          <WaypointsScreen
+            waypoints={waypoints}
+            fix={gps.fix}
+            format={format}
+            setFormat={setFormat}
+            onAdd={(w) => persist([...waypoints, { ...w, id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}` }])}
+            onDelete={(id) => { persist(waypoints.filter((w) => w.id !== id)); if (target?.id === id) setTarget(null); }}
+            onGo={(w) => { setTarget(w); setTab('nav'); }}
+          />
+        )}
+        {tab === 'backup' && <BackupScreen lastFix={lastFix} headingDeg={gps.headingDeg} format={format} now={now} />}
+      </View>
+      <View style={s.tabs}>
+        {TABS.map((t) => (
+          <Pressable key={t.id} style={s.tab} onPress={() => setTab(t.id)} accessibilityRole="tab" accessibilityState={{ selected: tab === t.id }}>
+            <Text style={[s.tabText, tab === t.id && { color: colors.accent }]}>{t.label}</Text>
+          </Pressable>
+        ))}
+      </View>
+    </SafeAreaView>
+  );
+}
+
+const s = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.bg },
+  body: { flex: 1 },
+  tabs: { flexDirection: 'row', borderTopColor: colors.border, borderTopWidth: 1, backgroundColor: colors.card },
+  tab: { flex: 1, alignItems: 'center', paddingVertical: 16 },
+  tabText: { color: colors.muted, fontWeight: '700', fontSize: 15 },
+});
