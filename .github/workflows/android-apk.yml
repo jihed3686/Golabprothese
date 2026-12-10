@@ -1,9 +1,7 @@
 name: Build Android APK
 
 on:
-  workflow_dispatch: # lancement manuel (depuis le navigateur du téléphone)
-  push:
-    branches: [claude/marine-navigation-mobile-app-j39rck]
+  workflow_dispatch: # lancement manuel uniquement (depuis le navigateur du téléphone)
 
 permissions:
   contents: write # publier la Release
