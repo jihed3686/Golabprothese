@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Button, Card } from '../components/ui';
 import { type CoordFormat, formatLatLon, parseCoordinate } from '../nav/coords';
@@ -12,7 +12,8 @@ const HINT: Record<CoordFormat, string> = {
   DMS: `43°17'47.4"N   5°22'11.3"E`,
 };
 
-export function WaypointsScreen({ waypoints, fix, format, setFormat, onAdd, onDelete, onGo }: {
+export function WaypointsScreen({ waypoints, fix, format, setFormat, onAdd, onDelete, onGo, updateCard }: {
+  updateCard?: ReactNode;
   waypoints: Waypoint[]; fix: GpsFix | null; format: CoordFormat; setFormat: (f: CoordFormat) => void;
   onAdd: (w: Omit<Waypoint, 'id'>) => void; onDelete: (id: string) => void; onGo: (w: Waypoint) => void;
 }) {
@@ -82,6 +83,7 @@ export function WaypointsScreen({ waypoints, fix, format, setFormat, onAdd, onDe
           </View>
         </Card>
       ))}
+      {updateCard}
     </ScrollView>
   );
 }

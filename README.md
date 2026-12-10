@@ -35,3 +35,7 @@ Chaque build crée une *Release* GitHub contenant l'APK. Avec [Obtainium](https:
 2. À chaque nouvelle version, touchez « Mettre à jour ».
 
 Dépôt privé : Obtainium demande un jeton d'accès GitHub (lecture seule du dépôt). L'APK est signé avec la clé de debug standard d'Expo : usage personnel uniquement.
+
+## Mise à jour depuis l'appli (Android)
+
+Onglet **Points** → carte « Mise à jour de l'appli » (et bannière verte en haut quand une version est disponible). L'appli lit la dernière Release GitHub (dépôt public), télécharge l'APK et ouvre l'installeur Android. Au premier usage, Android demande d'autoriser « Installer des applis inconnues » pour Cap Mer. Cette fonction n'existe qu'à partir du build qui l'inclut : la première fois, il faut installer cet APK à la main.
