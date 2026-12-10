@@ -5,6 +5,9 @@ on:
   push:
     branches: [claude/marine-navigation-mobile-app-j39rck]
 
+permissions:
+  contents: write # publier la Release
+
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -22,6 +25,8 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npx tsc --noEmit
+      # versionCode croissant : Android n'accepte une mise à jour que si ce nombre augmente
+      - run: node -e "const f='app.json',a=JSON.parse(require('fs').readFileSync(f));a.expo.android.versionCode=Number(process.env.GITHUB_RUN_NUMBER);require('fs').writeFileSync(f,JSON.stringify(a,null,2))"
       # Génère le projet Android natif (non versionné)
       - run: npx expo prebuild --platform android --no-install
       # La config Expo signe la release avec la clé debug : l'APK est installable directement
@@ -32,3 +37,11 @@ jobs:
           name: cap-mer-apk
           path: android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
+      - name: Publier une Release (suivie par Obtainium)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/release/*.apk "cap-mer-${GITHUB_RUN_NUMBER}.apk"
+          gh release create "build-${GITHUB_RUN_NUMBER}" "cap-mer-${GITHUB_RUN_NUMBER}.apk" \
+            --title "Cap Mer build ${GITHUB_RUN_NUMBER}" \
+            --notes "Build automatique du commit ${GITHUB_SHA::7}" --latest

@@ -27,3 +27,11 @@ npm run typecheck
 - Pas encore de **cartes marines** (sondes, dangers) : l'appli ne sait pas si la route croise un haut-fond. Prochaine étape : MapLibre/`react-native-maps` + cartes hors ligne (SHOM, Navionics/OpenSeaMap).
 - GPS du téléphone : quelques mètres de précision ; pas de suivi en arrière-plan (écran allumé requis).
 - Ne pas dépendre d'un écran tactile exposé aux embruns : pochette étanche, support, batterie/chargeur 12 V.
+
+## Mises à jour sur Android (sans passer par le site GitHub)
+
+Chaque build crée une *Release* GitHub contenant l'APK. Avec [Obtainium](https://github.com/ImranR98/Obtainium) (open source) :
+1. Installez Obtainium, puis « Ajouter une appli » et collez l'adresse du dépôt.
+2. À chaque nouvelle version, touchez « Mettre à jour ».
+
+Dépôt privé : Obtainium demande un jeton d'accès GitHub (lecture seule du dépôt). L'APK est signé avec la clé de debug standard d'Expo : usage personnel uniquement.
