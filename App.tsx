@@ -1,7 +1,8 @@
 import { useKeepAwake } from 'expo-keep-awake';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, SafeAreaView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useGps } from './src/hooks/useGps';
 import type { CoordFormat } from './src/nav/coords';
 import { BackupScreen } from './src/screens/BackupScreen';
@@ -19,6 +20,15 @@ const TABS: { id: Tab; label: string }[] = [
 ];
 
 export default function App() {
+  return (
+    <SafeAreaProvider>
+      <Main />
+    </SafeAreaProvider>
+  );
+}
+
+function Main() {
+  const insets = useSafeAreaInsets(); // Android edge-to-edge: keep UI clear of status/navigation bars
   useKeepAwake(); // the screen must stay on while navigating
   const gps = useGps();
   const [tab, setTab] = useState<Tab>('nav');
@@ -35,7 +45,7 @@ export default function App() {
   const persist = useCallback((list: Waypoint[]) => { setWaypoints(list); saveWaypoints(list).catch(() => {}); }, []);
 
   return (
-    <SafeAreaView style={s.root}>
+    <View style={[s.root, { paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right }]}>
       <StatusBar style="light" />
       <View style={s.body}>
         {tab === 'nav' && <NavigateScreen gps={gps} target={target} format={format} now={now} onStop={() => setTarget(null)} />}
@@ -52,14 +62,14 @@ export default function App() {
         )}
         {tab === 'backup' && <BackupScreen lastFix={lastFix} headingDeg={gps.headingDeg} format={format} now={now} />}
       </View>
-      <View style={s.tabs}>
+      <View style={[s.tabs, { paddingBottom: insets.bottom }]}>
         {TABS.map((t) => (
           <Pressable key={t.id} style={s.tab} onPress={() => setTab(t.id)} accessibilityRole="tab" accessibilityState={{ selected: tab === t.id }}>
             <Text style={[s.tabText, tab === t.id && { color: colors.accent }]}>{t.label}</Text>
           </Pressable>
         ))}
       </View>
-    </SafeAreaView>
+    </View>
   );
 }
 
