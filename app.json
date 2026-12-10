@@ -36,7 +36,8 @@
         {
           "locationWhenInUsePermission": "La position sert à vous guider vers votre point de destination en mer."
         }
-      ]
+      ],
+      "@maplibre/maplibre-react-native"
     ]
   }
 }

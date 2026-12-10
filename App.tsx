@@ -6,15 +6,17 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 import { useGps } from './src/hooks/useGps';
 import type { CoordFormat } from './src/nav/coords';
 import { BackupScreen } from './src/screens/BackupScreen';
+import { MapScreen } from './src/screens/MapScreen';
 import { NavigateScreen } from './src/screens/NavigateScreen';
 import { WaypointsScreen } from './src/screens/WaypointsScreen';
 import { loadWaypoints, saveWaypoints } from './src/storage';
 import { colors } from './src/theme';
 import type { Waypoint } from './src/types';
 
-type Tab = 'nav' | 'points' | 'backup';
+type Tab = 'nav' | 'map' | 'points' | 'backup';
 const TABS: { id: Tab; label: string }[] = [
   { id: 'nav', label: 'Naviguer' },
+  { id: 'map', label: 'Carte' },
   { id: 'points', label: 'Points' },
   { id: 'backup', label: 'Secours' },
 ];
@@ -49,6 +51,7 @@ function Main() {
       <StatusBar style="light" />
       <View style={s.body}>
         {tab === 'nav' && <NavigateScreen gps={gps} target={target} format={format} now={now} onStop={() => setTarget(null)} />}
+        {tab === 'map' && <MapScreen gps={gps} target={target} waypoints={waypoints} format={format} onGo={(w) => { setTarget(w); setTab('nav'); }} />}
         {tab === 'points' && (
           <WaypointsScreen
             waypoints={waypoints}
